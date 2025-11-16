@@ -2,8 +2,6 @@ import React, { createContext, useState, useEffect, useContext } from 'react';
 import axios from 'axios'; // Make sure axios is installed
 import { logout as apiLogout } from '../services/api';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:2025/api';
-
 const AuthContext = createContext(null); // Initialize with null
 
 export const useAuth = () => {

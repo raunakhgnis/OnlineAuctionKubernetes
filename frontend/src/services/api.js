@@ -1,9 +1,14 @@
 // src/services/api.js
 import axios from 'axios';
 
-// Default to backend mapped port used by docker-compose (host 2025 -> container 8080).
-// Can still be overridden by VITE_API_URL at build time or Vite dev env.
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:2025/api';
+// Read API base URL exclusively from Vite env. Fail fast if it's not set so builds
+// and runtime code cannot accidentally call a wrong or missing backend URL.
+const API_URL = import.meta.env.VITE_API_URL;
+if (!API_URL) {
+    // Clear, actionable message for developers/build systems
+    console.error('VITE_API_URL is not set. Please add VITE_API_URL to frontend/.env (e.g. VITE_API_URL=http://localhost:30025/api)');
+    throw new Error('VITE_API_URL (frontend API base URL) is required but not set');
+}
 
 // Helper to get auth headers
 const getAuthHeaders = () => {
@@ -28,7 +33,7 @@ export const signup = (email, password) => axios.post(`${API_URL}/auth/signup`, 
 export const logout = () => {
     const headers = getAuthHeaders();
     if (headers.Authorization) {
-        axios.post(`${API_URL}/auth/logout`, {}, { headers }).catch(err => console.warn("Backend logout failed", err));
+        axios.post(`${API_URL}/auth/logout`, {}, { headers }).catch(err => console.warn('Backend logout failed', err));
     }
     // Note: Actual state clearing happens in AuthContext, localStorage is cleared there too
 };
